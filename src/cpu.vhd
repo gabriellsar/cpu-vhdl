@@ -1,29 +1,3 @@
---------------------------------------------------------------------------------
--- cpu.vhd
--- CPU de 8 bits: Unidade de Controle (FSM), registradores e ALU instanciada.
---
--- Registradores: regA..regD (REG(0..3)), IR, PC, SP, MBR, MAR.
--- A RAM e enderecada sempre por MAR e recebe o dado de escrita de MBR.
---
--- Ciclo de cada instrucao (4 estados, sempre os mesmos -> tempo constante):
---
---   FETCH   : DOUT = MEM[PC]   (MAR = PC desde o WRITE anterior)
---             IR  <- DOUT ; MAR <- PC+1 (pre-busca do 2o byte)
---   DECODE  : DOUT = MEM[PC+1]
---             decodifica IR; ALU_A/ALU_B/CMD; MBR <- byte seguinte (ldi/jmp);
---             prepara MAR/MBR/WE para acesso a memoria (st, str, push, ldr, pop)
---   EXECUTE : ALU ja respondeu (assincrona) / RAM ja respondeu (sincrona)
---             MBR <- resultado da ALU ou dado lido; FLAGS <- flags da ALU
---             (escritas na RAM acontecem durante este estado; WE <- 0 no fim)
---   WRITE   : Rx <- MBR ; atualiza SP ; PC <- proximo PC ; MAR <- proximo PC
---
--- RAM sincrona: ela registra o endereco na borda de DESCIDA do clock; a UC
--- muda MAR na borda de subida, entao o dado e lido sempre no estado seguinte
--- ao que colocou o endereco em MAR.
---
--- CE (clock enable) reduz a velocidade da CPU sem criar outro clock: a FSM so
--- avanca quando CE = '1'. A RAM e o LCD continuam no clock de 50 MHz.
---------------------------------------------------------------------------------
 library ieee;
 use ieee.std_logic_1164.all;
 use ieee.numeric_std.all;
@@ -90,9 +64,7 @@ architecture rtl of cpu is
 
 begin
 
-    ----------------------------------------------------------------------------
     -- ALU (assincrona)
-    ----------------------------------------------------------------------------
     u_alu : entity work.alu
         port map (
             ALU_A => alu_a,
@@ -102,16 +74,12 @@ begin
             FLAGS => alu_flags
         );
 
-    ----------------------------------------------------------------------------
     -- Decodificacao combinacional do IR
-    ----------------------------------------------------------------------------
     instr <= decode(IR);
     rx    <= to_integer(unsigned(IR(3 downto 2)));
     ry    <= to_integer(unsigned(IR(1 downto 0)));
 
-    ----------------------------------------------------------------------------
     -- Maquina de estados da Unidade de Controle
-    ----------------------------------------------------------------------------
     p_uc : process(CLK)
         variable pc_next : unsigned(7 downto 0);
         variable take    : boolean;
@@ -136,14 +104,12 @@ begin
             elsif CE = '1' then
                 case state is
 
-                    ------------------------------------------------------------
                     when S_FETCH =>
                         -- MAR = PC, portanto RAM_DOUT = MEM[PC]
                         IR    <= RAM_DOUT;
                         MAR   <= std_logic_vector(PC + 1);   -- busca do 2o byte
                         state <= S_DECODE;
 
-                    ------------------------------------------------------------
                     when S_DECODE =>
                         -- RAM_DOUT = MEM[PC+1]
                         disp_ir_r <= IR;
@@ -155,7 +121,7 @@ begin
                         alu_cmd <= ALU_PASS;
 
                         case instr is
-                            -- aritmeticas / logicas ---------------------------
+                            -- aritmeticas / logicas
                             when I_ADD => alu_a <= REG(rx); alu_b <= REG(ry); alu_cmd <= ALU_ADD;
                             when I_SUB => alu_a <= REG(rx); alu_b <= REG(ry); alu_cmd <= ALU_SUB;
                             when I_INC => alu_a <= REG(rx); alu_b <= x"01";   alu_cmd <= ALU_ADD;
@@ -169,7 +135,7 @@ begin
                             when I_LSL => alu_a <= REG(rx); alu_b <= x"00";   alu_cmd <= ALU_LSL;
                             when I_LSR => alu_a <= REG(rx); alu_b <= x"00";   alu_cmd <= ALU_LSR;
 
-                            -- memoria -----------------------------------------
+                            -- memoria
                             when I_LDI | I_JMP =>
                                 MBR <= RAM_DOUT;                 -- imediato / destino
                             when I_ST =>
@@ -193,7 +159,6 @@ begin
                         end case;
                         state <= S_EXECUTE;
 
-                    ------------------------------------------------------------
                     when S_EXECUTE =>
                         WE_R <= '0';                             -- escrita concluida
                         if is_alu(instr) then
@@ -207,7 +172,6 @@ begin
                         end case;
                         state <= S_WRITE;
 
-                    ------------------------------------------------------------
                     when S_WRITE =>
                         -- escrita no registrador destino
                         if is_alu(instr) then
@@ -258,9 +222,7 @@ begin
         end if;
     end process;
 
-    ----------------------------------------------------------------------------
     -- Saidas
-    ----------------------------------------------------------------------------
     RAM_ADDR  <= MAR;
     RAM_DIN   <= MBR;
     RAM_WE    <= WE_R;

@@ -1,15 +1,3 @@
---------------------------------------------------------------------------------
--- RAM.vhd
--- RAM estatica sincrona 256 x 8 (inferida como block RAM), interface fornecida
--- pelo professor (CLK, DIN, ADDR, WE, DOUT, POS_255).
---
--- Escrita e registro do endereco de leitura na borda de DESCIDA do clock;
--- DOUT so fica valido depois dessa borda.
---
--- O programa e o valor inicial do array "ram". Para trocar de programa,
--- substitua o bloco entre PROGRAM BEGIN / PROGRAM END (ou rode
---   python tools/asm.py programa.asm --ram src/RAM.vhd)
---------------------------------------------------------------------------------
 library ieee;
 use ieee.std_logic_1164.all;
 use ieee.numeric_std.all;

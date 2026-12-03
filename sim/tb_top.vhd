@@ -1,9 +1,3 @@
---------------------------------------------------------------------------------
--- tb_top.vhd
--- Testbench do topo (cpu_top): alem da CPU, exercita o controlador do LCD.
--- Um modelo simples do HD44780 (4 bits) decodifica LCD_E/LCD_RS/SF_D e mantem
--- a DDRAM de 2x16; o ultimo quadro completo do display e os LEDs sao impressos a cada 5 ms.
---------------------------------------------------------------------------------
 library ieee;
 use ieee.std_logic_1164.all;
 use ieee.numeric_std.all;

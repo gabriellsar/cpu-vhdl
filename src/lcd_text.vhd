@@ -1,9 +1,3 @@
---------------------------------------------------------------------------------
--- lcd_text.vhd
--- Gera (combinacionalmente) as duas linhas de 16 caracteres do LCD:
---   Linha 1: instrucao atual em assembly, ex.: "LDI Ra, 0x64", "ADD Ra, Rb"
---   Linha 2: conteudo de MEM[255] em decimal, ex.: "MEM[255] = 028"
---------------------------------------------------------------------------------
 library ieee;
 use ieee.std_logic_1164.all;
 use ieee.numeric_std.all;

@@ -1,23 +1,3 @@
---------------------------------------------------------------------------------
--- cpu_top.vhd
--- Topo do projeto (Spartan-3E Starter Kit):
---
---   SW0  -> RESET (chave; '1' = CPU parada no estado inicial)
---   LD7  -> CLOCK da CPU
---   LD6  -> ZERO      LD5 -> NEGATIVE   LD4 -> OVERFLOW
---   LD3  -> EQUAL     LD2 -> GREATER    LD1 -> SMALLER    LD0 -> livre ('0')
---   LCD  -> linha 1: instrucao atual / linha 2: MEM[255]
---
---   +--------------+    CE    +-----------------------------+
---   | clock_enable |--------->|            cpu              |
---   +--------------+          |  UC (FSM) + regs + ALU      |
---                             +--+------+-------+-----------+
---                         ADDR/DIN/WE  DOUT   FLAGS / DISP_IR / DISP_OP
---                                |      |       |
---                             +--v------+--+    |     +----------+   +----------------+
---                             | RAM_8x256  |----+---->| lcd_text |-->| lcd_controller |--> LCD
---                             +------------+ POS_255  +----------+   +----------------+
---------------------------------------------------------------------------------
 library ieee;
 use ieee.std_logic_1164.all;
 use ieee.numeric_std.all;

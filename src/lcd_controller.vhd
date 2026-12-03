@@ -1,18 +1,3 @@
---------------------------------------------------------------------------------
--- lcd_controller.vhd
--- Controlador do LCD 16x2 (HD44780 / ST7066U) da Spartan-3E Starter Kit,
--- interface de 4 bits (SF_D<11:8>), somente escrita (LCD_RW = '0').
--- Roda no clock da FPGA (50 MHz). Temporizacoes conforme o UG230 (Xilinx):
---
---   Inicializacao: 15 ms, 0x3, 4.1 ms, 0x3, 100 us, 0x3, 40 us, 0x2, 40 us
---   Configuracao : 0x28 (4 bits, 2 linhas), 0x06 (entry mode),
---                  0x0C (display on, sem cursor), 0x01 (clear, 1.64 ms)
---   Laco         : 0x80 + 16 caracteres da linha 1,
---                  0xC0 + 16 caracteres da linha 2, repete para sempre
---
--- Cada byte = nibble alto + nibble baixo; pulso de E com 12 ciclos (240 ns),
--- 1 us entre nibbles e 40 us entre bytes.
---------------------------------------------------------------------------------
 library ieee;
 use ieee.std_logic_1164.all;
 use ieee.numeric_std.all;
@@ -93,7 +78,7 @@ begin
             else
                 case state is
 
-                    -- 15 ms apos ligar ------------------------------------------
+                    -- 15 ms apos ligar
                     when ST_POWERON =>
                         if cnt = T_POWERON-1 then
                             cnt   <= 0;
@@ -102,7 +87,7 @@ begin
                             cnt <= cnt + 1;
                         end if;
 
-                    -- sequencia de inicializacao (nibbles 3,3,3,2) ---------------
+                    -- sequencia de inicializacao (nibbles 3,3,3,2)
                     when ST_INIT_SETUP =>
                         rs_r <= '0';
                         d_r  <= INIT_NIB(init_idx);
@@ -134,7 +119,7 @@ begin
                             cnt <= cnt + 1;
                         end if;
 
-                    -- escolhe o proximo byte ------------------------------------
+                    -- escolhe o proximo byte
                     when ST_LOAD =>
                         delay_r <= T_40US;
                         case step is
@@ -158,7 +143,7 @@ begin
                         cnt   <= 0;
                         state <= ST_HI_SETUP;
 
-                    -- nibble alto -----------------------------------------------
+                    -- nibble alto
                     when ST_HI_SETUP =>
                         d_r <= byte_r(7 downto 4);
                         if cnt = T_SETUP-1 then
@@ -182,7 +167,7 @@ begin
                             cnt <= cnt + 1;
                         end if;
 
-                    -- nibble baixo ----------------------------------------------
+                    -- nibble baixo
                     when ST_LO_SETUP =>
                         d_r <= byte_r(3 downto 0);
                         if cnt = T_SETUP-1 then

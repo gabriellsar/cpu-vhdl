@@ -1,7 +1,4 @@
 #!/usr/bin/env bash
-# run_tests.sh - simula cada programa de programs/ no GHDL e compara o trace da
-# CPU em VHDL com o do simulador de referencia (tools/sim.py).
-#   uso: ./sim/run_tests.sh [programa.asm ...]
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 BUILD="$ROOT/sim/build"

@@ -1,15 +1,3 @@
---------------------------------------------------------------------------------
--- tb_cpu.vhd
--- Testbench da CPU (cpu + RAM + clock_enable + lcd_text).
---
--- A cada instrucao concluida (fim do estado WRITE) imprime / grava uma linha:
---   passo  PC  |LCD linha 1|  Z N OVF EQ GT SM  MEM[255]  Ra Rb Rc Rd SP  PC'
--- que e exatamente a tabela pedida na apresentacao. O mesmo formato e gerado
--- por tools/sim.py, o que permite comparar a CPU em VHDL com o modelo da ISA.
---
--- A simulacao para no primeiro HALT (ou apos MAX_STEPS instrucoes).
--- Tambem verifica o estado de reset (PC = 0, SP = 254, flags = 0).
---------------------------------------------------------------------------------
 library ieee;
 use ieee.std_logic_1164.all;
 use ieee.numeric_std.all;
@@ -41,7 +29,7 @@ architecture sim of tb_cpu is
     signal pc, sp, ra, rb, rc, rd : word_t;
     signal in_write : std_logic;
 
-    -- auxiliares de formatacao ------------------------------------------------
+    -- auxiliares de formatacao
     function hex2s(v : std_logic_vector(7 downto 0)) return string is
         constant H : string(1 to 16) := "0123456789ABCDEF";
         variable s : string(1 to 2);
@@ -77,10 +65,10 @@ architecture sim of tb_cpu is
 
 begin
 
-    -- clock 50 MHz -----------------------------------------------------------
+    -- clock 50 MHz
     clk <= not clk after T_CLK/2 when running else '0';
 
-    -- DUT --------------------------------------------------------------------
+    -- DUT
     u_ce : entity work.clock_enable
         generic map (TICKS => STATE_TICKS)
         port map (CLK => clk, RESET => reset, CE => ce, CLK_LED => open);
@@ -101,7 +89,7 @@ begin
     u_txt : entity work.lcd_text
         port map (IR => disp_ir, OP => disp_op, MEM255 => mem255, LINE1 => line1, LINE2 => line2);
 
-    -- estimulo: reset por alguns ciclos ---------------------------------------
+    -- estimulo: reset por alguns ciclos
     p_stim : process
     begin
         reset <= '1';
@@ -114,7 +102,7 @@ begin
         wait;
     end process;
 
-    -- monitor: uma linha por instrucao ----------------------------------------
+    -- monitor: uma linha por instrucao
     p_mon : process
         file     f      : text open write_mode is TRACE_FILE;
         variable l      : line;

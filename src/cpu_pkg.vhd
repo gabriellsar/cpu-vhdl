@@ -1,8 +1,3 @@
---------------------------------------------------------------------------------
--- cpu_pkg.vhd
--- Pacote comum da CPU de 8 bits: tipos, codificacao dos comandos da ALU,
--- decodificacao das instrucoes e funcoes auxiliares para montar o texto do LCD.
---------------------------------------------------------------------------------
 library ieee;
 use ieee.std_logic_1164.all;
 use ieee.numeric_std.all;
@@ -14,9 +9,7 @@ package cpu_pkg is
     subtype flags_t   is std_logic_vector(5 downto 0);
     subtype line_t    is std_logic_vector(127 downto 0);  -- 16 caracteres ASCII
 
-    ----------------------------------------------------------------------------
     -- Comandos da ALU (codificacao interna UC <-> ALU)
-    ----------------------------------------------------------------------------
     constant ALU_ADD  : alu_cmd_t := "0000";
     constant ALU_SUB  : alu_cmd_t := "0001";
     constant ALU_AND  : alu_cmd_t := "0010";
@@ -29,9 +22,7 @@ package cpu_pkg is
     constant ALU_LSR  : alu_cmd_t := "1001";
     constant ALU_PASS : alu_cmd_t := "1111";  -- repassa ALU_A (nao usado p/ flags)
 
-    ----------------------------------------------------------------------------
     -- Posicao de cada flag no vetor FLAGS (igual a ordem dos LEDs LD6..LD1)
-    ----------------------------------------------------------------------------
     constant F_ZERO : natural := 5;
     constant F_NEG  : natural := 4;
     constant F_OVF  : natural := 3;
@@ -39,9 +30,7 @@ package cpu_pkg is
     constant F_GT   : natural := 1;
     constant F_SM   : natural := 0;
 
-    ----------------------------------------------------------------------------
     -- Instrucoes decodificadas
-    ----------------------------------------------------------------------------
     type instr_t is (
         I_ADD, I_SUB, I_INC, I_DEC,
         I_AND, I_OR, I_NOT, I_XOR, I_ROL, I_ROR, I_LSL, I_LSR,
@@ -57,9 +46,7 @@ package cpu_pkg is
     -- Instrucao que usa a ALU (e portanto atualiza as flags)?
     function is_alu(i : instr_t) return boolean;
 
-    ----------------------------------------------------------------------------
     -- Funcoes para o LCD
-    ----------------------------------------------------------------------------
     function s2v(s : string) return std_logic_vector;           -- string -> ASCII
     function pad16(v : std_logic_vector) return line_t;         -- completa c/ espacos
     function reg_name(sel : std_logic_vector(1 downto 0)) return std_logic_vector;
@@ -69,7 +56,6 @@ package cpu_pkg is
     function dec3(b : word_t) return std_logic_vector;          -- "028"
 
 end package cpu_pkg;
-
 
 package body cpu_pkg is
 

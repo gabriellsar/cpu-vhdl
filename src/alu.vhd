@@ -1,14 +1,3 @@
---------------------------------------------------------------------------------
--- alu.vhd
--- ALU assincrona (puramente combinacional) de 8 bits.
---
--- A conta e feita em 9 bits com extensao de zero (unsigned): o bit 8 do
--- resultado e a flag OVERFLOW (carry na soma, borrow na subtracao, bit que sai
--- nos deslocamentos/rotacoes e 0 nas operacoes logicas).
---
--- FLAGS(5..0) = ZERO, NEGATIVE, OVERFLOW, EQUAL, GREATER, SMALLER
--- A ALU nao guarda nada: a UC salva resultado e flags no fim do EXECUTE.
---------------------------------------------------------------------------------
 library ieee;
 use ieee.std_logic_1164.all;
 use ieee.numeric_std.all;

@@ -1,9 +1,3 @@
-#-------------------------------------------------------------------------------
-# cpu_top.ucf - Spartan-3E Starter Kit (XC3S500E-4FG320)
-# Pinos conforme o UG230 (Spartan-3E Starter Kit Board User Guide).
-#-------------------------------------------------------------------------------
-
-# Clock 50 MHz
 NET "CLK_50MHZ" LOC = "C9" | IOSTANDARD = LVCMOS33;
 NET "CLK_50MHZ" PERIOD = 20.0ns HIGH 50%;
 

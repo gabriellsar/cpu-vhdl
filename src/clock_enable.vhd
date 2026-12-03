@@ -1,14 +1,3 @@
---------------------------------------------------------------------------------
--- clock_enable.vhd
--- Divisor de clock na forma de "clock enable": gera um pulso CE de 1 ciclo a
--- cada TICKS ciclos do clock de 50 MHz. Cada pulso avanca 1 estado da UC.
---
--- Com 4 estados por instrucao e TICKS = 25_000_000 (0,5 s), cada instrucao
--- completa (fetch -> write) leva 2 s.
---
--- CLK_LED: onda quadrada com o mesmo periodo do CE (alta na 1a metade de cada
--- estado), usada no LED "CLOCK" (LD7).
---------------------------------------------------------------------------------
 library ieee;
 use ieee.std_logic_1164.all;
 use ieee.numeric_std.all;
